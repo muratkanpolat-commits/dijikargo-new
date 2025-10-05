@@ -12,7 +12,7 @@ DEBUG = False
 SECRET_KEY = os.environ.get('SECRET_KEY', 'django-insecure-pbx==)rnsgdie^erx4upfl3gygx)#asmmpfw_nbt&oghwaq$ix')
 
 # Allowed hosts for production
-ALLOWED_HOSTS = ['*']  # Güvenlik için domain adresinizi buraya yazın
+ALLOWED_HOSTS = ['*', '.railway.app', '.up.railway.app']  # Railway için
 
 # Database
 # https://docs.djangoproject.com/en/4.2/ref/settings/#databases
@@ -27,6 +27,10 @@ DATABASES = {
 # https://docs.djangoproject.com/en/4.2/howto/static-files/
 STATIC_URL = '/static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
+
+# WhiteNoise configuration for Railway
+MIDDLEWARE.insert(1, 'whitenoise.middleware.WhiteNoiseMiddleware')
+STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
 
 # Media files
 MEDIA_URL = '/media/'
