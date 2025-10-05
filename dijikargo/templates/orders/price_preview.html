@@ -1,0 +1,229 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Fiyat Önizleme - DijiKargo{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <!-- Başlık -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2>
+                    <i class="fas fa-calculator me-2"></i>Fiyat Hesaplama Sonucu
+                </h2>
+                <a href="{% url 'orders:order_create' %}" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left me-1"></i>Geri Dön
+                </a>
+            </div>
+
+            <div class="row">
+                <!-- Sol Kolon - Gönderi Bilgileri -->
+                <div class="col-lg-6">
+                    <div class="card mb-4">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="mb-0">
+                                <i class="fas fa-box me-2"></i>Gönderi Bilgileri
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="row mb-3">
+                                        <div class="col-4"><strong>Uzunluk:</strong></div>
+                                        <div class="col-8">{{ form_data.length }} cm</div>
+                                    </div>
+                                    <div class="row mb-3">
+                                        <div class="col-4"><strong>Genişlik:</strong></div>
+                                        <div class="col-8">{{ form_data.width }} cm</div>
+                                    </div>
+                                    <div class="row mb-3">
+                                        <div class="col-4"><strong>Yükseklik:</strong></div>
+                                        <div class="col-8">{{ form_data.height }} cm</div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="row mb-3">
+                                        <div class="col-4"><strong>Gerçek Ağırlık:</strong></div>
+                                        <div class="col-8">{{ form_data.actual_weight }} kg</div>
+                                    </div>
+                                    <div class="row mb-3">
+                                        <div class="col-4"><strong>Volumetrik Ağırlık:</strong></div>
+                                        <div class="col-8">{{ pricing_result.volumetric_weight }} kg</div>
+                                    </div>
+                                    <div class="row mb-3">
+                                        <div class="col-4"><strong>Ücretlendirilen Ağırlık:</strong></div>
+                                        <div class="col-8"><strong class="text-primary">{{ pricing_result.charged_weight }} kg</strong></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Rota Bilgileri -->
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5 class="mb-0">
+                                <i class="fas fa-route me-2"></i>Rota Bilgileri
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="row mb-3">
+                                        <div class="col-4"><strong>Gönderi Bölgesi:</strong></div>
+                                        <div class="col-8">{{ form_data.origin_zone }}</div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="row mb-3">
+                                        <div class="col-4"><strong>Hedef Bölge:</strong></div>
+                                        <div class="col-8">{{ form_data.destination_zone }}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sağ Kolon - Fiyat Detayları -->
+                <div class="col-lg-6">
+                    <div class="card mb-4">
+                        <div class="card-header bg-success text-white">
+                            <h5 class="mb-0">
+                                <i class="fas fa-calculator me-2"></i>Fiyat Hesaplama Detayları
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <h6 class="text-primary mb-3">Kullanılan Fiyat Kuralı</h6>
+                                    <div class="row mb-2">
+                                        <div class="col-5"><strong>Rota:</strong></div>
+                                        <div class="col-7">{{ pricing_result.price_rule.origin_zone }} → {{ pricing_result.price_rule.destination_zone }}</div>
+                                    </div>
+                                    <div class="row mb-2">
+                                        <div class="col-5"><strong>Min. Ağırlık:</strong></div>
+                                        <div class="col-7">{{ pricing_result.price_rule.min_weight }} kg</div>
+                                    </div>
+                                    <div class="row mb-2">
+                                        <div class="col-5"><strong>Max. Ağırlık:</strong></div>
+                                        <div class="col-7">{{ pricing_result.price_rule.max_weight }} kg</div>
+                                    </div>
+                                    <div class="row mb-2">
+                                        <div class="col-5"><strong>Temel Fiyat:</strong></div>
+                                        <div class="col-7">${{ pricing_result.base_price|floatformat:2 }}</div>
+                                    </div>
+                                    <div class="row mb-2">
+                                        <div class="col-5"><strong>Kg Başına Fiyat:</strong></div>
+                                        <div class="col-7">${{ pricing_result.price_per_kg|floatformat:2 }}</div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <h6 class="text-primary mb-3">Hesaplama</h6>
+                                    <div class="row mb-2">
+                                        <div class="col-5"><strong>Ücretlendirilen Ağırlık:</strong></div>
+                                        <div class="col-7">{{ pricing_result.charged_weight }} kg</div>
+                                    </div>
+                                    <div class="row mb-2">
+                                        <div class="col-5"><strong>Fazla Ağırlık:</strong></div>
+                                        <div class="col-7">
+                                            {% widthratio pricing_result.charged_weight|add:0 pricing_result.price_rule.min_weight|add:0 1 as excess_weight %}
+                                            {% if excess_weight > 0 %}
+                                                {{ excess_weight|floatformat:2 }} kg
+                                            {% else %}
+                                                0 kg
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    <div class="row mb-2">
+                                        <div class="col-5"><strong>Fazla Ağırlık Ücreti:</strong></div>
+                                        <div class="col-7">
+                                            {% widthratio pricing_result.charged_weight|add:0 pricing_result.price_rule.min_weight|add:0 1 as excess_weight %}
+                                            {% if excess_weight > 0 %}
+                                                {% widthratio excess_weight 1 pricing_result.price_per_kg|add:0 as excess_price %}
+                                                ${{ excess_price|floatformat:2 }}
+                                            {% else %}
+                                                $0.00
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    <div class="row mb-2">
+                                        <div class="col-5"><strong>Volumetrik Bölücü:</strong></div>
+                                        <div class="col-7">{{ pricing_result.price_rule.volumetric_divisor }} cm³/kg</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <!-- Toplam Fiyat -->
+                    <div class="card mb-4">
+                        <div class="card-header bg-warning text-dark">
+                            <h5 class="mb-0">
+                                <i class="fas fa-dollar-sign me-2" id="currencyIcon">$</i>Toplam Fiyat
+                            </h5>
+                        </div>
+                        <div class="card-body text-center">
+                            <h1 class="display-4 text-success mb-3">
+                                {% if pricing_result.price_rule.currency == 'USD' %}<i class="fas fa-dollar-sign me-2"></i>{% elif pricing_result.price_rule.currency == 'EUR' %}<i class="fas fa-euro-sign me-2"></i>{% elif pricing_result.price_rule.currency == 'TRY' %}<i class="fas fa-lira-sign me-2"></i>{% endif %}
+                                {{ pricing_result.total_price|floatformat:2 }} {{ pricing_result.price_rule.currency }}
+                            </h1>
+                            <p class="text-muted">Kargo Ücreti - 
+                                {% if pricing_result.price_rule.currency == 'USD' %}Amerikan Doları{% elif pricing_result.price_rule.currency == 'EUR' %}Euro{% elif pricing_result.price_rule.currency == 'TRY' %}Türk Lirası{% endif %}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Eylem Butonları -->
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <div class="card">
+                        <div class="card-header bg-info text-white">
+                            <h5 class="mb-0">
+                                <i class="fas fa-handshake me-2"></i>Sipariş Onayı
+                            </h5>
+                        </div>
+                        <div class="card-body text-center">
+                            <p class="lead mb-4">
+                                Fiyatı beğendiniz mi? Siparişi onaylayarak kargo sürecini başlatabilirsiniz.
+                            </p>
+                            
+                            <div class="alert alert-info">
+                                <i class="fas fa-info-circle me-2"></i>
+                                <strong>Bilgi:</strong> Sipariş onaylandığında otomatik olarak e-posta gönderilecektir.
+                            </div>
+
+                            <form method="post" action="{% url 'orders:confirm_order' %}">
+                                {% csrf_token %}
+                                
+                                <!-- Gizli alanlar -->
+                                <input type="hidden" name="length" value="{{ form_data.length }}">
+                                <input type="hidden" name="width" value="{{ form_data.width }}">
+                                <input type="hidden" name="height" value="{{ form_data.height }}">
+                                <input type="hidden" name="actual_weight" value="{{ form_data.actual_weight }}">
+                                <input type="hidden" name="origin_zone" value="{{ form_data.origin_zone.id }}">
+                                <input type="hidden" name="destination_zone" value="{{ form_data.destination_zone.id }}">
+                                <input type="hidden" name="currency" value="{{ pricing_result.price_rule.currency }}">
+                                
+                                <div class="d-flex justify-content-center gap-3">
+                                    <a href="{% url 'orders:order_create' %}" class="btn btn-outline-secondary btn-lg">
+                                        <i class="fas fa-arrow-left me-2"></i>Geri Dön
+                                    </a>
+                                    <button type="submit" class="btn btn-success btn-lg">
+                                        <i class="fas fa-check me-2"></i>Siparişe Dönüştür
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

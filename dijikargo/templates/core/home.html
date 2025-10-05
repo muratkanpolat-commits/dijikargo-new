@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+
+{% block title %}Ana Sayfa - DijiKargo{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="text-center mb-5">
+            <h1 class="display-4 fw-bold text-primary">
+                <i class="fas fa-shipping-fast me-3"></i>DijiKargo
+            </h1>
+            <p class="lead text-muted">Uluslararası kargo hizmetleri ile dünyaya açılın</p>
+        </div>
+
+        <div class="row g-4 mb-5">
+            <div class="col-md-4">
+                <div class="card h-100 text-center">
+                    <div class="card-body">
+                        <i class="fas fa-globe fa-3x text-primary mb-3"></i>
+                        <h5 class="card-title">Uluslararası</h5>
+                        <p class="card-text">Dünya çapında güvenilir kargo hizmeti</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 text-center">
+                    <div class="card-body">
+                        <i class="fas fa-calculator fa-3x text-success mb-3"></i>
+                        <h5 class="card-title">Otomatik Fiyat</h5>
+                        <p class="card-text">Anlık fiyat hesaplama ve şeffaf ücretlendirme</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 text-center">
+                    <div class="card-body">
+                        <i class="fas fa-file-pdf fa-3x text-danger mb-3"></i>
+                        <h5 class="card-title">PDF Fatura</h5>
+                        <p class="card-text">Otomatik fatura oluşturma ve e-posta gönderimi</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {% if not user.is_authenticated %}
+        <div class="card">
+            <div class="card-body text-center">
+                <h4 class="card-title mb-4">Sisteme Giriş Yapın</h4>
+                <p class="card-text mb-4">Sipariş oluşturmak ve kargo hizmetlerimizden yararlanmak için giriş yapın.</p>
+                <a href="{% url 'core:login' %}" class="btn btn-primary btn-lg">
+                    <i class="fas fa-sign-in-alt me-2"></i>Giriş Yap
+                </a>
+            </div>
+        </div>
+        {% else %}
+        <div class="card">
+            <div class="card-body text-center">
+                <h4 class="card-title mb-4">Hoş Geldiniz, {{ user.username }}!</h4>
+                <p class="card-text mb-4">Yeni sipariş oluşturmak için aşağıdaki butona tıklayın.</p>
+                <a href="{% url 'orders:order_create' %}" class="btn btn-primary btn-lg">
+                    <i class="fas fa-plus me-2"></i>Yeni Sipariş Oluştur
+                </a>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

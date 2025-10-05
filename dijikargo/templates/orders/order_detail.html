@@ -1,0 +1,258 @@
+{% extends 'base.html' %}
+
+{% block title %}Sipariş Detayı - DijiKargo{% endblock %}
+
+{% block content %}
+{% csrf_token %}
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <!-- Sipariş Başlığı -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2>
+                <i class="fas fa-receipt me-2"></i>Sipariş Detayı
+                <span class="badge bg-primary ms-2">#{{ order.id }}</span>
+            </h2>
+            <div>
+                <a href="{% url 'orders:order_list' %}" class="btn btn-outline-secondary me-2">
+                    <i class="fas fa-arrow-left me-1"></i>Geri Dön
+                </a>
+                {% if order.pdf_file %}
+                <a href="{{ order.pdf_file.url }}" class="btn btn-danger" target="_blank">
+                    <i class="fas fa-file-pdf me-1"></i>PDF İndir
+                </a>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Sol Kolon -->
+            <div class="col-lg-8">
+                <!-- Gönderi Bilgileri -->
+                <div class="card mb-4">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">
+                            <i class="fas fa-box me-2"></i>Gönderi Bilgileri
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="row mb-3">
+                                    <div class="col-4"><strong>Uzunluk:</strong></div>
+                                    <div class="col-8">{{ order.length }} cm</div>
+                                </div>
+                                <div class="row mb-3">
+                                    <div class="col-4"><strong>Genişlik:</strong></div>
+                                    <div class="col-8">{{ order.width }} cm</div>
+                                </div>
+                                <div class="row mb-3">
+                                    <div class="col-4"><strong>Yükseklik:</strong></div>
+                                    <div class="col-8">{{ order.height }} cm</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="row mb-3">
+                                    <div class="col-4"><strong>Gerçek Ağırlık:</strong></div>
+                                    <div class="col-8">{{ order.actual_weight }} kg</div>
+                                </div>
+                                <div class="row mb-3">
+                                    <div class="col-4"><strong>Volumetrik Ağırlık:</strong></div>
+                                    <div class="col-8">{{ order.volumetric_weight }} kg</div>
+                                </div>
+                                <div class="row mb-3">
+                                    <div class="col-4"><strong>Ücretlendirilen Ağırlık:</strong></div>
+                                    <div class="col-8"><strong class="text-primary">{{ order.charged_weight }} kg</strong></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Rota Bilgileri -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-route me-2"></i>Rota Bilgileri
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="row mb-3">
+                                    <div class="col-4"><strong>Gönderi Bölgesi:</strong></div>
+                                    <div class="col-8">{{ order.origin_zone }}</div>
+                                </div>
+                                <div class="row mb-3">
+                                    <div class="col-4"><strong>Hedef Bölge:</strong></div>
+                                    <div class="col-8">{{ order.destination_zone }}</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="row mb-3">
+                                    <div class="col-4"><strong>Durum:</strong></div>
+                                    <div class="col-8">
+                                        <span class="badge bg-{% if order.status == 'created' %}success{% elif order.status == 'processing' %}warning{% elif order.status == 'shipped' %}info{% elif order.status == 'delivered' %}primary{% else %}secondary{% endif %}">
+                                            {{ order.get_status_display }}
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="row mb-3">
+                                    <div class="col-4"><strong>Bayi:</strong></div>
+                                    <div class="col-8">{{ order.branch.name }} ({{ order.branch.code }})</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Fiyat Detayları -->
+                {% if order.price_rule %}
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-calculator me-2"></i>Fiyat Hesaplama Detayları
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h6 class="text-primary mb-3">Kullanılan Fiyat Kuralı</h6>
+                                <div class="row mb-2">
+                                    <div class="col-5"><strong>Rota:</strong></div>
+                                    <div class="col-7">{{ order.price_rule.origin_zone }} → {{ order.price_rule.destination_zone }}</div>
+                                </div>
+                                <div class="row mb-2">
+                                    <div class="col-5"><strong>Min. Ağırlık:</strong></div>
+                                    <div class="col-7">{{ order.price_rule.min_weight }} kg</div>
+                                </div>
+                                <div class="row mb-2">
+                                    <div class="col-5"><strong>Max. Ağırlık:</strong></div>
+                                    <div class="col-7">{{ order.price_rule.max_weight }} kg</div>
+                                </div>
+                                <div class="row mb-2">
+                                    <div class="col-5"><strong>Temel Fiyat:</strong></div>
+                                    <div class="col-7">
+                                        {% if order.currency == 'USD' %}${{ order.base_price|floatformat:2 }}{% elif order.currency == 'EUR' %}€{{ order.base_price|floatformat:2 }}{% elif order.currency == 'TRY' %}₺{{ order.base_price|floatformat:2 }}{% else %}{{ order.base_price|floatformat:2 }} {{ order.currency }}{% endif %}
+                                    </div>
+                                </div>
+                                <div class="row mb-2">
+                                    <div class="col-5"><strong>Kg Başına Fiyat:</strong></div>
+                                    <div class="col-7">
+                                        {% if order.currency == 'USD' %}${{ order.price_per_kg|floatformat:2 }}{% elif order.currency == 'EUR' %}€{{ order.price_per_kg|floatformat:2 }}{% elif order.currency == 'TRY' %}₺{{ order.price_per_kg|floatformat:2 }}{% else %}{{ order.price_per_kg|floatformat:2 }} {{ order.currency }}{% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <h6 class="text-primary mb-3">Hesaplama</h6>
+                                <div class="row mb-2">
+                                    <div class="col-5"><strong>Ücretlendirilen Ağırlık:</strong></div>
+                                    <div class="col-7">{{ order.charged_weight }} kg</div>
+                                </div>
+                                <div class="row mb-2">
+                                    <div class="col-5"><strong>Fazla Ağırlık:</strong></div>
+                                    <div class="col-7">
+                                        {% widthratio order.charged_weight|add:0 order.price_rule.min_weight|add:0 1 as excess_weight %}
+                                        {% if excess_weight > 0 %}
+                                            {{ excess_weight|floatformat:2 }} kg
+                                        {% else %}
+                                            0 kg
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                <div class="row mb-2">
+                                    <div class="col-5"><strong>Fazla Ağırlık Ücreti:</strong></div>
+                                    <div class="col-7">
+                                        {% widthratio order.charged_weight|add:0 order.price_rule.min_weight|add:0 1 as excess_weight %}
+                                        {% if excess_weight > 0 %}
+                                            {% widthratio excess_weight 1 order.price_per_kg|add:0 as excess_price %}
+                                            {{ excess_price|floatformat:2 }} TL
+                                        {% else %}
+                                            0 TL
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                <div class="row mb-2">
+                                    <div class="col-5"><strong>Volumetrik Bölücü:</strong></div>
+                                    <div class="col-7">{{ order.price_rule.volumetric_divisor }} cm³/kg</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Sağ Kolon -->
+            <div class="col-lg-4">
+                <!-- Özet Bilgiler -->
+                <div class="card mb-4">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0">
+                            <i class="fas fa-info-circle me-2"></i>Özet Bilgiler
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row mb-3">
+                            <div class="col-6"><strong>Sipariş No:</strong></div>
+                            <div class="col-6">#{{ order.id|truncatechars:8 }}</div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-6"><strong>Oluşturulma:</strong></div>
+                            <div class="col-6">{{ order.created_at|date:"d.m.Y" }}</div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-6"><strong>Saat:</strong></div>
+                            <div class="col-6">{{ order.created_at|time:"H:i" }}</div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-6"><strong>Güncellenme:</strong></div>
+                            <div class="col-6">{{ order.updated_at|date:"d.m.Y H:i" }}</div>
+                        </div>
+                        <hr>
+                        <div class="text-center">
+                            <h3 class="price-highlight">
+                                {% if order.currency == 'USD' %}<i class="fas fa-dollar-sign me-2"></i>${{ order.total_price|floatformat:2 }}{% elif order.currency == 'EUR' %}<i class="fas fa-euro-sign me-2"></i>€{{ order.total_price|floatformat:2 }}{% elif order.currency == 'TRY' %}<i class="fas fa-lira-sign me-2"></i>₺{{ order.total_price|floatformat:2 }}{% else %}{{ order.total_price|floatformat:2 }} {{ order.currency }}{% endif %}
+                            </h3>
+                            <p class="text-muted">Toplam Tutar</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Eylemler -->
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-cogs me-2"></i>Eylemler
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-grid gap-2">
+                            <a href="{% url 'orders:order_create' %}" class="btn btn-primary">
+                                <i class="fas fa-plus me-1"></i>Yeni Sipariş
+                            </a>
+                            <a href="{% url 'orders:order_list' %}" class="btn btn-outline-secondary">
+                                <i class="fas fa-list me-1"></i>Siparişlerim
+                            </a>
+                            <a href="{% url 'orders:generate_pdf' order.id %}" class="btn btn-outline-warning">
+                                <i class="fas fa-file-pdf me-1"></i>PDF Oluştur
+                            </a>
+                            {% if order.pdf_file %}
+                            <a href="{{ order.pdf_file.url }}" class="btn btn-outline-danger" target="_blank">
+                                <i class="fas fa-download me-1"></i>PDF İndir
+                            </a>
+                            {% endif %}
+                            
+                            <!-- E-posta Bilgisi -->
+                            <div class="alert alert-success">
+                                <i class="fas fa-envelope me-2"></i>
+                                <strong>E-posta:</strong> Sipariş onaylandığında otomatik olarak gönderildi.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

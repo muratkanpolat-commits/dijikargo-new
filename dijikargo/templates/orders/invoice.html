@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Fatura - {{ order.id }}</title>
+</head>
+<body>
+    <div class="header">
+        <div class="company-name">{{ company_name }}</div>
+        <div>{{ company_address }}</div>
+        <div>Tel: {{ company_phone }} | E-posta: {{ company_email }}</div>
+    </div>
+
+    <div class="invoice-title">KARGO FATURASI</div>
+
+    <div class="order-info">
+        <div class="order-details">
+            <div class="section-title">Sipariş Bilgileri</div>
+            <div class="item-row">
+                <span class="item-label">Fatura No:</span>
+                <span>{{ order.id }}</span>
+            </div>
+            <div class="item-row">
+                <span class="item-label">Tarih:</span>
+                <span>{{ order.created_at|date:"d.m.Y" }}</span>
+            </div>
+            <div class="item-row">
+                <span class="item-label">Saat:</span>
+                <span>{{ order.created_at|time:"H:i" }}</span>
+            </div>
+            <div class="item-row">
+                <span class="item-label">Durum:</span>
+                <span>{{ order.get_status_display }}</span>
+            </div>
+            <div class="item-row">
+                <span class="item-label">Bayi:</span>
+                <span>{{ order.branch.name }} ({{ order.branch.code }})</span>
+            </div>
+        </div>
+
+        <div class="shipping-info">
+            <div class="section-title">Kargo Bilgileri</div>
+            <div class="item-row">
+                <span class="item-label">Gönderi Bölgesi:</span>
+                <span>{{ order.origin_zone }}</span>
+            </div>
+            <div class="item-row">
+                <span class="item-label">Hedef Bölge:</span>
+                <span>{{ order.destination_zone }}</span>
+            </div>
+            <div class="item-row">
+                <span class="item-label">Boyutlar:</span>
+                <span>{{ order.length }} × {{ order.width }} × {{ order.height }} cm</span>
+            </div>
+            <div class="item-row">
+                <span class="item-label">Gerçek Ağırlık:</span>
+                <span>{{ order.actual_weight }} kg</span>
+            </div>
+            <div class="item-row">
+                <span class="item-label">Volumetrik Ağırlık:</span>
+                <span>{{ order.volumetric_weight }} kg</span>
+            </div>
+            <div class="item-row">
+                <span class="item-label">Ücretlendirilen Ağırlık:</span>
+                <span><strong>{{ order.charged_weight }} kg</strong></span>
+            </div>
+        </div>
+    </div>
+
+    {% if order.price_rule %}
+    <div class="section-title">Fiyat Hesaplama Detayları</div>
+    <div class="item-row">
+        <span class="item-label">Kullanılan Fiyat Kuralı:</span>
+        <span>{{ order.price_rule.origin_zone }} → {{ order.price_rule.destination_zone }}</span>
+    </div>
+    <div class="item-row">
+        <span class="item-label">Ağırlık Aralığı:</span>
+        <span>{{ order.price_rule.min_weight }} - {{ order.price_rule.max_weight }} kg</span>
+    </div>
+    <div class="item-row">
+        <span class="item-label">Temel Fiyat:</span>
+        <span>{{ order.base_price }} TL</span>
+    </div>
+    <div class="item-row">
+        <span class="item-label">Kilogram Başına Fiyat:</span>
+        <span>{{ order.price_per_kg }} TL</span>
+    </div>
+    <div class="item-row">
+        <span class="item-label">Volumetrik Bölücü:</span>
+        <span>{{ order.price_rule.volumetric_divisor }} cm³/kg</span>
+    </div>
+
+    <div class="price-section">
+        <div class="section-title">Fiyat Hesaplama</div>
+        <div class="price-row">
+            <span>Temel Fiyat:</span>
+            <span>{{ order.base_price }} TL</span>
+        </div>
+        {% if order.charged_weight > order.price_rule.min_weight %}
+        <div class="price-row">
+            <span>Fazla Ağırlık ({{ order.charged_weight|add:0|add:order.price_rule.min_weight|add:0|floatformat:2 }} kg):</span>
+            <span>
+                {% widthratio order.charged_weight|add:0 order.price_rule.min_weight|add:0 1 as excess_weight %}
+                {% if excess_weight > 0 %}
+                    {% widthratio excess_weight 1 order.price_per_kg|add:0 as excess_price %}
+                    {{ excess_price|floatformat:2 }} TL
+                {% else %}
+                    0 TL
+                {% endif %}
+            </span>
+        </div>
+        {% endif %}
+        <div class="price-row total-price">
+            <span>TOPLAM TUTAR:</span>
+            <span>{{ order.total_price }} TL</span>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="footer">
+        <p>Bu fatura DijiKargo sistemi tarafından otomatik olarak oluşturulmuştur.</p>
+        <p>Fatura Tarihi: {{ order.created_at|date:"d.m.Y H:i" }}</p>
+    </div>
+</body>
+</html>

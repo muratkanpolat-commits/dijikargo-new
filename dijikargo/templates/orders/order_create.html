@@ -1,0 +1,184 @@
+{% extends 'base.html' %}
+
+{% block title %}Yeni Sipariş - DijiKargo{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">
+                    <i class="fas fa-plus me-2"></i>Yeni Sipariş Oluştur
+                </h4>
+            </div>
+            <div class="card-body">
+                <form method="post" id="orderForm">
+                    {% csrf_token %}
+                    
+                    <div class="row">
+                        <!-- Ölçü Bilgileri -->
+                        <div class="col-12">
+                            <h5 class="text-primary mb-3">
+                                <i class="fas fa-ruler-combined me-2"></i>Ölçü Bilgileri
+                            </h5>
+                        </div>
+                        
+                        <div class="col-md-4 mb-3">
+                            <label for="{{ form.length.id_for_label }}" class="form-label">{{ form.length.label }}</label>
+                            {{ form.length }}
+                            {% if form.length.errors %}
+                                <div class="text-danger small mt-1">
+                                    {% for error in form.length.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="col-md-4 mb-3">
+                            <label for="{{ form.width.id_for_label }}" class="form-label">{{ form.width.label }}</label>
+                            {{ form.width }}
+                            {% if form.width.errors %}
+                                <div class="text-danger small mt-1">
+                                    {% for error in form.width.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="col-md-4 mb-3">
+                            <label for="{{ form.height.id_for_label }}" class="form-label">{{ form.height.label }}</label>
+                            {{ form.height }}
+                            {% if form.height.errors %}
+                                <div class="text-danger small mt-1">
+                                    {% for error in form.height.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <hr>
+                    
+                    <div class="row">
+                        <!-- Ağırlık Bilgisi -->
+                        <div class="col-12">
+                            <h5 class="text-primary mb-3">
+                                <i class="fas fa-weight me-2"></i>Ağırlık Bilgisi
+                            </h5>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.actual_weight.id_for_label }}" class="form-label">{{ form.actual_weight.label }}</label>
+                            {{ form.actual_weight }}
+                            {% if form.actual_weight.errors %}
+                                <div class="text-danger small mt-1">
+                                    {% for error in form.actual_weight.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <hr>
+                    
+                    <div class="row">
+                        <!-- Bölge Bilgileri -->
+                        <div class="col-12">
+                            <h5 class="text-primary mb-3">
+                                <i class="fas fa-map-marker-alt me-2"></i>Bölge Bilgileri
+                            </h5>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.origin_zone.id_for_label }}" class="form-label">{{ form.origin_zone.label }}</label>
+                            {{ form.origin_zone }}
+                            {% if form.origin_zone.errors %}
+                                <div class="text-danger small mt-1">
+                                    {% for error in form.origin_zone.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.destination_zone.id_for_label }}" class="form-label">{{ form.destination_zone.label }}</label>
+                            {{ form.destination_zone }}
+                            {% if form.destination_zone.errors %}
+                                <div class="text-danger small mt-1">
+                                    {% for error in form.destination_zone.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <!-- Form Hataları -->
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger">
+                            {% for error in form.non_field_errors %}{{ error }}{% endfor %}
+                        </div>
+                    {% endif %}
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+                        <a href="{% url 'orders:order_list' %}" class="btn btn-secondary me-md-2">
+                            <i class="fas fa-arrow-left me-1"></i>Geri Dön
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-calculator me-1"></i>Fiyat Hesapla ve Sipariş Oluştur
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Bilgi Kartı -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <h6 class="mb-0">
+                    <i class="fas fa-info-circle me-2"></i>Bilgi
+                </h6>
+            </div>
+            <div class="card-body">
+                <ul class="mb-0">
+                    <li><strong>Volumetrik Ağırlık:</strong> (Uzunluk × Genişlik × Yükseklik) ÷ 5000</li>
+                    <li><strong>Ücretlendirilen Ağırlık:</strong> Gerçek ağırlık ve volumetrik ağırlıktan büyük olan</li>
+                    <li><strong>Fiyat Hesaplama:</strong> Temel fiyat + (Ücretlendirilen ağırlık - Min. ağırlık) × Kg başına fiyat</li>
+                    <li>Sipariş oluşturulduktan sonra otomatik olarak PDF fatura oluşturulur ve e-posta ile gönderilir.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Form validasyonu
+    const form = document.getElementById('orderForm');
+    const inputs = form.querySelectorAll('input[required], select[required]');
+    
+    inputs.forEach(input => {
+        input.addEventListener('blur', function() {
+            if (this.value.trim() === '') {
+                this.classList.add('is-invalid');
+            } else {
+                this.classList.remove('is-invalid');
+                this.classList.add('is-valid');
+            }
+        });
+    });
+    
+    // Aynı bölge seçimini engelle
+    const originSelect = document.getElementById('{{ form.origin_zone.id_for_label }}');
+    const destinationSelect = document.getElementById('{{ form.destination_zone.id_for_label }}');
+    
+    function validateZones() {
+        if (originSelect.value && destinationSelect.value && originSelect.value === destinationSelect.value) {
+            destinationSelect.classList.add('is-invalid');
+            destinationSelect.setCustomValidity('Gönderi ve hedef bölge aynı olamaz.');
+        } else {
+            destinationSelect.classList.remove('is-invalid');
+            destinationSelect.setCustomValidity('');
+        }
+    }
+    
+    originSelect.addEventListener('change', validateZones);
+    destinationSelect.addEventListener('change', validateZones);
+});
+</script>
+{% endblock %}

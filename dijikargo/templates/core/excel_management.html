@@ -1,0 +1,142 @@
+{% extends 'base.html' %}
+
+{% block title %}Excel Yönetimi - DijiKargo{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <!-- Başlık -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2>
+                <i class="fas fa-file-excel me-2 text-success"></i>Excel Yönetimi
+            </h2>
+            <a href="{% url 'orders:order_list' %}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left me-1"></i>Geri Dön
+            </a>
+        </div>
+
+        <div class="row">
+            <!-- Sol Kolon - Şablon İndirme -->
+            <div class="col-lg-6">
+                <div class="card mb-4">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0">
+                            <i class="fas fa-download me-2"></i>Excel Şablonları İndir
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <p class="text-muted mb-4">
+                            Veri girişi yapmak için önce uygun şablonu indirin, doldurun ve yükleyin.
+                        </p>
+                        
+                        <div class="d-grid gap-2">
+                            <a href="{% url 'core:download_excel_template' 'zone' %}" class="btn btn-outline-success">
+                                <i class="fas fa-globe me-2"></i>Bölgeler Şablonu
+                            </a>
+                            <a href="{% url 'core:download_excel_template' 'branch' %}" class="btn btn-outline-success">
+                                <i class="fas fa-building me-2"></i>Bayiler Şablonu
+                            </a>
+                            <a href="{% url 'core:download_excel_template' 'pricerule' %}" class="btn btn-outline-success">
+                                <i class="fas fa-calculator me-2"></i>Fiyat Kuralları Şablonu
+                            </a>
+                            <a href="{% url 'core:download_excel_template' 'order' %}" class="btn btn-outline-success">
+                                <i class="fas fa-shopping-cart me-2"></i>Siparişler Şablonu
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sağ Kolon - Veri Yükleme -->
+            <div class="col-lg-6">
+                <div class="card mb-4">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">
+                            <i class="fas fa-upload me-2"></i>Excel Verilerini Yükle
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <p class="text-muted mb-4">
+                            Doldurulmuş Excel dosyasını yükleyerek verileri sisteme aktarın.
+                        </p>
+                        
+                        <a href="{% url 'core:upload_excel_data' %}" class="btn btn-primary w-100">
+                            <i class="fas fa-upload me-2"></i>Veri Yükleme Sayfasına Git
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Alt Bölüm - Export -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="mb-0">
+                            <i class="fas fa-file-export me-2"></i>Veri Dışa Aktarma
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row align-items-center">
+                            <div class="col-md-8">
+                                <h6 class="mb-1">Siparişleri Excel'e Aktar</h6>
+                                <p class="text-muted mb-0">
+                                    Mevcut siparişlerinizi Excel formatında indirin.
+                                </p>
+                            </div>
+                            <div class="col-md-4 text-end">
+                                <a href="{% url 'core:export_orders_excel' %}" class="btn btn-info">
+                                    <i class="fas fa-download me-2"></i>Siparişleri İndir
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Kullanım Kılavuzu -->
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-info-circle me-2"></i>Kullanım Kılavuzu
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h6 class="text-primary">📥 Veri Girişi</h6>
+                                <ol class="small">
+                                    <li>İlgili şablonu indirin</li>
+                                    <li>Örnek verileri inceleyin</li>
+                                    <li>Kendi verilerinizi girin</li>
+                                    <li>Dosyayı kaydedin</li>
+                                    <li>Veri yükleme sayfasından yükleyin</li>
+                                </ol>
+                            </div>
+                            <div class="col-md-6">
+                                <h6 class="text-success">📤 Veri Dışa Aktarma</h6>
+                                <ol class="small">
+                                    <li>Dışa aktarmak istediğiniz veriyi seçin</li>
+                                    <li>İlgili butona tıklayın</li>
+                                    <li>Excel dosyası otomatik indirilir</li>
+                                    <li>Dosyayı Excel'de açabilirsiniz</li>
+                                </ol>
+                            </div>
+                        </div>
+                        
+                        <div class="alert alert-warning mt-3">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            <strong>Önemli:</strong> Excel dosyalarında Türkçe karakterler ve özel formatlar desteklenir. 
+                            Dosya boyutu 5MB'ı geçmemelidir.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
